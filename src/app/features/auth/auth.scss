@@ -54,3 +54,26 @@
   font-weight: 500;
   cursor: pointer;
 }
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .form-control {
+    padding-right: 4rem;
+  }
+}
+
+.toggle-pw {
+  position: absolute;
+  right: 0.5rem;
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.25rem 0.45rem;
+  cursor: pointer;
+}

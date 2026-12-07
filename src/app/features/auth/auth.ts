@@ -33,6 +33,9 @@ export class Auth {
   protected readonly registerError = signal('');
   protected readonly loginLoading = signal(false);
   protected readonly registerLoading = signal(false);
+  protected readonly showLoginPassword = signal(false);
+  protected readonly showRegPassword = signal(false);
+  protected readonly showRegConfirmPassword = signal(false);
 
   protected readonly loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],

@@ -30,7 +30,22 @@
 
         <div class="form-field">
           <label for="login-password">Password</label>
-          <input id="login-password" type="password" class="form-control" formControlName="password" />
+          <div class="password-wrap">
+            <input
+              id="login-password"
+              [type]="showLoginPassword() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="password"
+            />
+            <button
+              type="button"
+              class="toggle-pw"
+              [attr.aria-label]="showLoginPassword() ? 'Hide password' : 'Show password'"
+              (click)="showLoginPassword.set(!showLoginPassword())"
+            >
+              {{ showLoginPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
           @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
             <span class="field-error">Password must be at least 6 characters.</span>
           }
@@ -70,7 +85,22 @@
 
         <div class="form-field">
           <label for="reg-password">Password</label>
-          <input id="reg-password" type="password" class="form-control" formControlName="password" />
+          <div class="password-wrap">
+            <input
+              id="reg-password"
+              [type]="showRegPassword() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="password"
+            />
+            <button
+              type="button"
+              class="toggle-pw"
+              [attr.aria-label]="showRegPassword() ? 'Hide password' : 'Show password'"
+              (click)="showRegPassword.set(!showRegPassword())"
+            >
+              {{ showRegPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
           @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
             <span class="field-error">Password must be at least 6 characters.</span>
           }
@@ -78,12 +108,22 @@
 
         <div class="form-field">
           <label for="reg-confirm">Confirm Password</label>
-          <input
-            id="reg-confirm"
-            type="password"
-            class="form-control"
-            formControlName="confirmPassword"
-          />
+          <div class="password-wrap">
+            <input
+              id="reg-confirm"
+              [type]="showRegConfirmPassword() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="confirmPassword"
+            />
+            <button
+              type="button"
+              class="toggle-pw"
+              [attr.aria-label]="showRegConfirmPassword() ? 'Hide password' : 'Show password'"
+              (click)="showRegConfirmPassword.set(!showRegConfirmPassword())"
+            >
+              {{ showRegConfirmPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
           @if (
             registerForm.controls.confirmPassword.touched &&
             registerForm.hasError('passwordMismatch')

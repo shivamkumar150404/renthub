@@ -114,8 +114,23 @@ export class AuthService {
 
   private loadUsers(): User[] {
     const saved = this.storage.getJson<User[]>(USERS_KEY, []);
-    if (Array.isArray(saved) && saved.length > 0) return saved;
-    this.storage.setJson(USERS_KEY, SEED_USERS);
-    return [...SEED_USERS];
+    const list = Array.isArray(saved) ? [...saved] : [];
+    let changed = false;
+
+    for (const demo of SEED_USERS) {
+      const idx = list.findIndex((u) => u.email.toLowerCase() === demo.email.toLowerCase());
+      if (idx === -1) {
+        list.push(demo);
+        changed = true;
+      } else if (list[idx].password !== demo.password) {
+        list[idx] = { ...list[idx], password: demo.password, role: demo.role };
+        changed = true;
+      }
+    }
+
+    if (changed || list.length === 0) {
+      this.storage.setJson(USERS_KEY, list);
+    }
+    return list;
   }
 }
