@@ -1,0 +1,115 @@
+<div class="container page-shell auth-shell">
+  <p class="demo-note">
+    <strong>Demo Authentication:</strong> Frontend-only simulated authentication using LocalStorage
+    (for demonstration only, not production security).
+  </p>
+
+  <!-- SCREEN 2: Vertically Stacked Login & Register Forms per PDF Page 4 -->
+  <div class="card auth-card">
+    <section class="auth-section">
+      <div class="section-top">
+        <h1>Login</h1>
+        <div class="demo-pills">
+          <button type="button" class="btn" (click)="fillDemo('landlord')">Fill Demo Landlord</button>
+          <button type="button" class="btn" (click)="fillDemo('tenant')">Fill Demo Tenant</button>
+        </div>
+      </div>
+
+      @if (loginError()) {
+        <div class="alert alert-error">{{ loginError() }}</div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+        <div class="form-field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" class="form-control" formControlName="email" />
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+            <span class="field-error">Please enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" class="form-control" formControlName="password" />
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+            <span class="field-error">Password must be at least 6 characters.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loginLoading()">
+          {{ loginLoading() ? 'Signing in...' : 'Login' }}
+        </button>
+      </form>
+    </section>
+
+    <hr class="divider" />
+
+    <section class="auth-section">
+      <h2>Register</h2>
+
+      @if (registerError()) {
+        <div class="alert alert-error">{{ registerError() }}</div>
+      }
+
+      <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+        <div class="form-field">
+          <label for="reg-name">Name</label>
+          <input id="reg-name" type="text" class="form-control" formControlName="name" />
+          @if (registerForm.controls.name.touched && registerForm.controls.name.invalid) {
+            <span class="field-error">Name is required (at least 2 characters).</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" class="form-control" formControlName="email" />
+          @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+            <span class="field-error">Please enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" class="form-control" formControlName="password" />
+          @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+            <span class="field-error">Password must be at least 6 characters.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="reg-confirm">Confirm Password</label>
+          <input
+            id="reg-confirm"
+            type="password"
+            class="form-control"
+            formControlName="confirmPassword"
+          />
+          @if (
+            registerForm.controls.confirmPassword.touched &&
+            registerForm.hasError('passwordMismatch')
+          ) {
+            <span class="field-error">Passwords do not match.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label>Account Role</label>
+          <div class="role-row">
+            <label class="radio-opt">
+              <input type="radio" formControlName="role" value="tenant" />
+              <span>Tenant (Browse, Favourite, Inquire)</span>
+            </label>
+            <label class="radio-opt">
+              <input type="radio" formControlName="role" value="landlord" />
+              <span>Landlord (Post & Manage Listings)</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="registerLoading()">
+          {{ registerLoading() ? 'Creating account...' : 'Register' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

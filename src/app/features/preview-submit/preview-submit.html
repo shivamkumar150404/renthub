@@ -1,0 +1,74 @@
+<div class="container page-shell preview-shell">
+  @if (propertyService.draft(); as draft) {
+    <div class="card preview-card">
+      <h1 class="preview-title">Preview and Submit</h1>
+
+      <!-- SCREEN 5 BONUS: Two-column grid of information cards per PDF Page 6 -->
+      <div class="preview-grid">
+        <div class="info-box">
+          <h3>Property Type</h3>
+          <p>{{ draft.propertyType }} ({{ draft.buildingName }})</p>
+        </div>
+
+        <div class="info-box">
+          <h3>Number of Beds</h3>
+          <p>{{ draft.bedrooms }} Beds &bull; {{ draft.bathrooms }} Baths &bull; {{ draft.squareFeet }} sq ft</p>
+        </div>
+
+        <div class="info-box">
+          <h3>Address</h3>
+          <p>{{ draft.streetAddress }}, {{ draft.city }}, {{ draft.state }} {{ draft.pincode }}</p>
+        </div>
+
+        <div class="info-box">
+          <h3>Rent</h3>
+          <p>
+            {{ draft.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/month
+            ({{ draft.priceMode }})
+            @if (draft.negotiable) {
+              &bull; Negotiable
+            }
+          </p>
+        </div>
+
+        <div class="info-box">
+          <h3>Description</h3>
+          <p class="desc-title">{{ draft.title }}</p>
+          <p>{{ draft.description }}</p>
+        </div>
+
+        <div class="info-box">
+          <h3>Amenities</h3>
+          @if (draft.amenities.length > 0) {
+            <ul class="amenity-list">
+              @for (item of draft.amenities; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          } @else {
+            <p>No amenities selected.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Full-width Photos section -->
+      <section class="photos-box">
+        <h3>Photos</h3>
+        <div class="photos-grid">
+          @for (img of draft.images; track img) {
+            <div class="photo-item">
+              <app-prop-img [src]="img" [alt]="draft.title" />
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="preview-actions">
+        <button type="button" class="btn" (click)="backToForm()">Edit Details</button>
+        <button type="button" class="btn btn-primary" (click)="confirmPublish()">
+          Confirm and Publish
+        </button>
+      </div>
+    </div>
+  }
+</div>

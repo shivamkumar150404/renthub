@@ -1,0 +1,233 @@
+<div class="container page-shell">
+  <!-- SCREEN 1B: Featured Listings Carousel (Two-column arrangement per PDF) -->
+  @if (activeFeatured(); as feat) {
+    <section class="card featured-carousel" aria-label="Featured Listings">
+      <div class="featured-media">
+        <app-prop-img [src]="feat.images[0] ?? ''" [alt]="feat.title" />
+        <button
+          type="button"
+          class="carousel-arrow left"
+          aria-label="Previous featured listing"
+          (click)="prevFeatured()"
+        >
+          &lsaquo;
+        </button>
+        <button
+          type="button"
+          class="carousel-arrow right"
+          aria-label="Next featured listing"
+          (click)="nextFeatured()"
+        >
+          &rsaquo;
+        </button>
+      </div>
+
+      <div class="featured-info">
+        <span class="badge badge-primary">Featured Listings</span>
+        <h2>{{ feat.title }}</h2>
+        <p class="featured-meta">
+          {{ feat.city }}, {{ feat.state }} &bull;
+          <strong>{{ feat.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/mo</strong>
+        </p>
+        <p class="featured-desc">{{ feat.description }}</p>
+
+        <div class="featured-actions">
+          <a class="btn btn-primary" [routerLink]="['/listings', feat.id]">View Details</a>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-fav-active]="favService.isFavourite(feat.id)"
+            (click)="onToggleFavourite(feat.id)"
+          >
+            {{ favService.isFavourite(feat.id) ? '♥ Favourited' : '♡ Mark as Favourite' }}
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- SCREEN 1C & 1D: All Listings Section -->
+  <section class="all-listings-section">
+    <div class="listings-header">
+      <div>
+        <h1>All Listings</h1>
+        <p class="result-count">
+          Showing {{ paginatedProperties().length }} of {{ filteredProperties().length }} properties
+        </p>
+      </div>
+
+      <div class="sort-box">
+        <label for="sort-select">Sort by:</label>
+        <select
+          id="sort-select"
+          class="form-control"
+          [ngModel]="sortBy()"
+          (ngModelChange)="sortBy.set($event); onFilterChange()"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Search & Filters above property grid -->
+    <div class="card filter-bar">
+      <div class="filter-grid">
+        <input
+          type="search"
+          class="form-control search-input"
+          placeholder="Search by title, city, address, or keywords..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event); onFilterChange()"
+        />
+
+        <input
+          type="number"
+          class="form-control"
+          placeholder="Min Rent ($)"
+          min="0"
+          [ngModel]="minRent()"
+          (ngModelChange)="minRent.set($event === '' || $event === null ? null : +$event); onFilterChange()"
+        />
+
+        <input
+          type="number"
+          class="form-control"
+          placeholder="Max Rent ($)"
+          min="0"
+          [ngModel]="maxRent()"
+          (ngModelChange)="maxRent.set($event === '' || $event === null ? null : +$event); onFilterChange()"
+        />
+
+        <select
+          class="form-control"
+          aria-label="Property Type"
+          [ngModel]="selectedType()"
+          (ngModelChange)="selectedType.set($event); onFilterChange()"
+        >
+          <option value="">All Property Types</option>
+          @for (type of propertyTypes; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+
+        <select
+          class="form-control"
+          aria-label="Bedrooms"
+          [ngModel]="minBedrooms() ?? ''"
+          (ngModelChange)="minBedrooms.set($event === '' ? null : +$event); onFilterChange()"
+        >
+          <option value="">Any Bedrooms</option>
+          <option value="1">1+ Beds</option>
+          <option value="2">2+ Beds</option>
+          <option value="3">3+ Beds</option>
+          <option value="4">4+ Beds</option>
+        </select>
+
+        <select
+          class="form-control"
+          aria-label="Furnishing"
+          [ngModel]="selectedFurnishing()"
+          (ngModelChange)="selectedFurnishing.set($event); onFilterChange()"
+        >
+          <option value="">Any Furnishing</option>
+          <option value="furnished">Furnished</option>
+          <option value="unfurnished">Unfurnished</option>
+        </select>
+
+        <select
+          class="form-control"
+          aria-label="Lease Type"
+          [ngModel]="selectedLease()"
+          (ngModelChange)="selectedLease.set($event); onFilterChange()"
+        >
+          <option value="">Any Lease Type</option>
+          @for (lease of leaseTypes; track lease) {
+            <option [value]="lease">{{ lease }}</option>
+          }
+        </select>
+
+        <div class="filter-actions">
+          <button
+            type="button"
+            class="btn"
+            (click)="showAmenityFilter.set(!showAmenityFilter())"
+          >
+            Amenities ({{ selectedAmenities().length }})
+          </button>
+          <button type="button" class="btn" (click)="clearFilters()">Clear Filters</button>
+        </div>
+      </div>
+
+      @if (showAmenityFilter()) {
+        <div class="amenities-popover">
+          @for (amenity of allAmenities; track amenity) {
+            <label class="amenity-check">
+              <input
+                type="checkbox"
+                [checked]="selectedAmenities().includes(amenity)"
+                (change)="toggleAmenity(amenity)"
+              />
+              <span>{{ amenity }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- 3-Column Property Grid -->
+    @if (paginatedProperties().length > 0) {
+      <div class="listings-grid">
+        @for (prop of paginatedProperties(); track prop.id) {
+          <app-property-card
+            [property]="prop"
+            [isFavourite]="favService.isFavourite(prop.id)"
+            (toggleFavourite)="onToggleFavourite($event)"
+          />
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages() > 1) {
+        <nav class="pagination" aria-label="Listings pagination">
+          <button
+            type="button"
+            class="btn"
+            [disabled]="currentPage() === 1"
+            (click)="goToPage(currentPage() - 1)"
+          >
+            Previous
+          </button>
+
+          @for (page of pages(); track page) {
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="page === currentPage()"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="btn"
+            [disabled]="currentPage() === totalPages()"
+            (click)="goToPage(currentPage() + 1)"
+          >
+            Next
+          </button>
+        </nav>
+      }
+    } @else {
+      <div class="empty-state">
+        <h3>No matching apartments found</h3>
+        <p>Try adjusting your search keywords or clearing active filters.</p>
+        <button type="button" class="btn btn-primary" (click)="clearFilters()">Clear Filters</button>
+      </div>
+    }
+  </section>
+</div>

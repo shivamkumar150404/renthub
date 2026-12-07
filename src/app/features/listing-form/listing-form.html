@@ -1,0 +1,343 @@
+<div class="container page-shell form-shell">
+  <div class="card post-card">
+    <h1>{{ editingId() ? 'Edit Property Listing' : 'Create New Post' }}</h1>
+    <p class="subtitle">Fill out the details below, then preview before publishing.</p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <!-- A. Choose your Apartment/Building (2 columns) -->
+      <section class="form-section">
+        <h2>Choose your Apartment/Building</h2>
+        <div class="two-col">
+          <div class="form-field">
+            <label for="prop-type">Choose your Apartment/Building</label>
+            <select id="prop-type" class="form-control" formControlName="propertyType">
+              <option value="">Select an option</option>
+              @for (type of propertyTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+            @if (form.controls.propertyType.touched && form.controls.propertyType.invalid) {
+              <span class="field-error">Please select a property type.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="building-name">Enter the name of your apartment/building</label>
+            <input
+              id="building-name"
+              type="text"
+              class="form-control"
+              placeholder="e.g. Skyline Residences"
+              formControlName="buildingName"
+            />
+            @if (form.controls.buildingName.touched && form.controls.buildingName.invalid) {
+              <span class="field-error">Building name is required.</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- B. Shared Property (vertical radio options) -->
+      <section class="form-section">
+        <h2>Is this a shared property?</h2>
+        <div class="radio-stack">
+          <label class="radio-item">
+            <input type="radio" formControlName="isShared" [value]="true" />
+            <span>Yes</span>
+          </label>
+          <label class="radio-item">
+            <input type="radio" formControlName="isShared" [value]="false" />
+            <span>No</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- C. Property Location -->
+      <section class="form-section">
+        <h2>Property Location</h2>
+        <div class="form-field">
+          <label for="street">Street Address</label>
+          <input
+            id="street"
+            type="text"
+            class="form-control"
+            placeholder="Enter street address"
+            formControlName="streetAddress"
+          />
+          @if (form.controls.streetAddress.touched && form.controls.streetAddress.invalid) {
+            <span class="field-error">Street address is required.</span>
+          }
+        </div>
+
+        <div class="three-col">
+          <div class="form-field">
+            <label for="city">City</label>
+            <input id="city" type="text" class="form-control" formControlName="city" />
+            @if (form.controls.city.touched && form.controls.city.invalid) {
+              <span class="field-error">City is required.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="state">State</label>
+            <input id="state" type="text" class="form-control" formControlName="state" />
+            @if (form.controls.state.touched && form.controls.state.invalid) {
+              <span class="field-error">State is required.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="pincode">Pincode</label>
+            <input id="pincode" type="text" class="form-control" formControlName="pincode" />
+            @if (form.controls.pincode.touched && form.controls.pincode.invalid) {
+              <span class="field-error">Enter a valid pincode/ZIP.</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- D. Property Details (2 columns) -->
+      <section class="form-section">
+        <h2>Property Details</h2>
+        <div class="two-col">
+          <div>
+            <div class="form-field">
+              <label for="sqft">Square Feet</label>
+              <input
+                id="sqft"
+                type="number"
+                class="form-control"
+                placeholder="Enter area in square feet"
+                formControlName="squareFeet"
+              />
+              @if (form.controls.squareFeet.touched && form.controls.squareFeet.invalid) {
+                <span class="field-error">Enter a valid area (minimum 50 sq ft).</span>
+              }
+            </div>
+
+            <div class="two-col compact-col">
+              <div class="form-field">
+                <label for="beds">Bedrooms</label>
+                <input id="beds" type="number" class="form-control" formControlName="bedrooms" min="1" />
+              </div>
+              <div class="form-field">
+                <label for="baths">Bathrooms</label>
+                <input id="baths" type="number" class="form-control" formControlName="bathrooms" min="1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Stay / Lease type</label>
+            <div class="radio-stack">
+              @for (lease of leaseTypes; track lease) {
+                <label class="radio-item">
+                  <input type="radio" formControlName="leaseType" [value]="lease" />
+                  <span>{{ lease }}</span>
+                </label>
+              }
+            </div>
+            @if (form.controls.leaseType.touched && form.controls.leaseType.invalid) {
+              <span class="field-error">Please select a stay/lease type.</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- E. Expected Rent (2 columns) -->
+      <section class="form-section">
+        <h2>Expected Rent</h2>
+        <div class="two-col">
+          <div class="form-field">
+            <label for="rent">Expected Rent</label>
+            <div class="currency-input">
+              <span class="currency-prefix">$</span>
+              <input
+                id="rent"
+                type="number"
+                class="form-control"
+                placeholder="Enter expected rent"
+                formControlName="expectedRent"
+              />
+            </div>
+            @if (form.controls.expectedRent.touched && form.controls.expectedRent.invalid) {
+              <span class="field-error">Expected rent must be greater than 0.</span>
+            }
+          </div>
+
+          <div>
+            <label class="check-item neg-check">
+              <input type="checkbox" formControlName="negotiable" />
+              <span>Negotiable</span>
+            </label>
+
+            <div class="form-field">
+              <label>Price Mode</label>
+              <div class="radio-stack">
+                <label class="radio-item">
+                  <input type="radio" formControlName="priceMode" value="Per Month" />
+                  <span>Per Month</span>
+                </label>
+                <label class="radio-item">
+                  <input
+                    type="radio"
+                    formControlName="priceMode"
+                    value="Utilities included in rent"
+                  />
+                  <span>Utilities included in rent</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- F. Furnishing -->
+      <section class="form-section">
+        <h2>Is the room/apartment furnished?</h2>
+        <div class="radio-stack">
+          <label class="radio-item">
+            <input type="radio" formControlName="furnished" [value]="true" />
+            <span>Yes</span>
+          </label>
+          <label class="radio-item">
+            <input type="radio" formControlName="furnished" [value]="false" />
+            <span>No</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- G. Amenities Included (Exact 3-column checkbox arrangement per PDF) -->
+      <section class="form-section">
+        <h2>Amenities included</h2>
+        <div class="amenities-three-col">
+          @for (col of amenityColumns; track $index) {
+            <div class="amenity-col">
+              @for (amenity of col; track amenity) {
+                <label class="check-item">
+                  <input
+                    type="checkbox"
+                    [checked]="selectedAmenities().includes(amenity)"
+                    (change)="toggleAmenity(amenity)"
+                  />
+                  <span>{{ amenity }}</span>
+                </label>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- H. Description -->
+      <section class="form-section">
+        <h2>Description</h2>
+        <div class="form-field">
+          <label for="ad-title">Title</label>
+          <input
+            id="ad-title"
+            type="text"
+            class="form-control"
+            placeholder="Enter your AD title"
+            formControlName="title"
+          />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <span class="field-error">Title must be between 5 and 120 characters.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <div class="desc-label-row">
+            <label for="ad-desc">Description</label>
+            <span class="char-counter">{{ form.controls.description.value.length }}/1400</span>
+          </div>
+          <textarea
+            id="ad-desc"
+            rows="5"
+            class="form-control"
+            maxlength="1400"
+            placeholder="Enter a detailed description within 1400 characters"
+            formControlName="description"
+          ></textarea>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <span class="field-error">Description must be between 20 and 1400 characters.</span>
+          }
+        </div>
+      </section>
+
+      <!-- I. Contact Information -->
+      <section class="form-section">
+        <h2>Contact Information</h2>
+        <div class="three-col">
+          <div class="form-field">
+            <label for="c-name">Contact Person Name</label>
+            <input id="c-name" type="text" class="form-control" formControlName="contactName" />
+            @if (form.controls.contactName.touched && form.controls.contactName.invalid) {
+              <span class="field-error">Contact name is required.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="c-email">Email</label>
+            <input id="c-email" type="email" class="form-control" formControlName="contactEmail" />
+            @if (form.controls.contactEmail.touched && form.controls.contactEmail.invalid) {
+              <span class="field-error">Valid email is required.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="c-phone">Phone Number</label>
+            <input id="c-phone" type="tel" class="form-control" formControlName="contactPhone" />
+            @if (form.controls.contactPhone.touched && form.controls.contactPhone.invalid) {
+              <span class="field-error">Valid phone number is required.</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- J. Property Photos -->
+      <section class="form-section">
+        <h2>Property Photos</h2>
+        <div class="form-field">
+          <label for="photos-input">Upload Photos (JPG, PNG, WebP &bull; max 5MB each)</label>
+          <input
+            id="photos-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            (change)="onFilesSelected($event)"
+          />
+          @if (uploading()) {
+            <span class="muted">Saving photos to IndexedDB...</span>
+          }
+          @if (imageError()) {
+            <span class="field-error">{{ imageError() }}</span>
+          }
+        </div>
+
+        @if (images().length > 0) {
+          <div class="photo-preview-grid">
+            @for (img of images(); track img; let i = $index) {
+              <div class="photo-thumb">
+                <app-prop-img [src]="img" alt="Uploaded property preview" />
+                <button
+                  type="button"
+                  class="remove-photo"
+                  aria-label="Remove photo"
+                  (click)="removeImage(i)"
+                >
+                  &times;
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="submit-row">
+        <button type="submit" class="btn btn-primary" [disabled]="uploading()">
+          Preview and Submit
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

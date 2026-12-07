@@ -1,0 +1,298 @@
+<div class="container page-shell">
+  @if (property(); as prop) {
+    <div class="detail-top-bar">
+      <a routerLink="/" class="btn">&larr; Back to Listings</a>
+      <div class="top-actions">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-fav-active]="favService.isFavourite(prop.id)"
+          (click)="toggleFavourite()"
+        >
+          {{ favService.isFavourite(prop.id) ? '♥ Favourited' : '♡ Mark as Favourite' }}
+        </button>
+
+        @if (isOwner()) {
+          <a class="btn" [routerLink]="['/edit-listing', prop.id]">Edit Listing</a>
+          <button type="button" class="btn btn-danger" (click)="deleteListing()">Delete</button>
+        }
+      </div>
+    </div>
+
+    <div class="detail-layout">
+      <!-- Left Main Column -->
+      <div class="detail-main">
+        <!-- Gallery -->
+        <div class="card gallery-card">
+          <div class="main-photo">
+            <app-prop-img
+              [src]="prop.images[activeImageIndex()] ?? prop.images[0] ?? ''"
+              [alt]="prop.title"
+            />
+          </div>
+          @if (prop.images.length > 1) {
+            <div class="thumb-strip">
+              @for (img of prop.images; track img; let i = $index) {
+                <button
+                  type="button"
+                  class="thumb-btn"
+                  [class.active]="i === activeImageIndex()"
+                  (click)="activeImageIndex.set(i)"
+                >
+                  <app-prop-img [src]="img" [alt]="prop.title" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Property Info -->
+        <section class="card info-card">
+          <div class="title-row">
+            <div>
+              <span class="badge badge-primary">{{ prop.propertyType }}</span>
+              <h1>{{ prop.title }}</h1>
+              <p class="address">
+                {{ prop.buildingName }} &bull; {{ prop.streetAddress }}, {{ prop.city }},
+                {{ prop.state }} {{ prop.pincode }}
+              </p>
+            </div>
+            <div class="price-box">
+              <div class="price">{{ prop.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/mo</div>
+              <small>{{ prop.priceMode }} @if (prop.negotiable) { &bull; Negotiable }</small>
+            </div>
+          </div>
+
+          <div class="specs-grid">
+            <div><strong>Bedrooms:</strong> {{ prop.bedrooms }}</div>
+            <div><strong>Bathrooms:</strong> {{ prop.bathrooms }}</div>
+            <div><strong>Area:</strong> {{ prop.squareFeet }} sq ft</div>
+            <div><strong>Furnishing:</strong> {{ prop.furnished ? 'Furnished' : 'Unfurnished' }}</div>
+            <div><strong>Lease Type:</strong> {{ prop.leaseType }}</div>
+            <div><strong>Shared Property:</strong> {{ prop.isShared ? 'Yes' : 'No' }}</div>
+          </div>
+
+          <h3>Description</h3>
+          <p class="desc-text">{{ prop.description }}</p>
+
+          <h3>Amenities</h3>
+          @if (prop.amenities.length > 0) {
+            <div class="amenities-chips">
+              @for (item of prop.amenities; track item) {
+                <span class="badge">{{ item }}</span>
+              }
+            </div>
+          } @else {
+            <p class="muted">No amenities listed.</p>
+          }
+        </section>
+
+        <!-- SCREEN 4: Comments Section matching PDF Page 6 -->
+        <section class="card comments-card">
+          <h2>Comments</h2>
+
+          <div class="comments-list">
+            @for (comment of topComments(); track comment.id) {
+              <div class="comment-box">
+                <div class="comment-header">
+                  <div>
+                    <strong>{{ comment.userName }}</strong>
+                    <span class="badge">{{ comment.userRole }}</span>
+                  </div>
+                  <small class="muted">{{ comment.createdAt | date: 'medium' }}</small>
+                </div>
+
+                @if (editingCommentId() === comment.id) {
+                  <div class="inline-editor">
+                    <textarea
+                      rows="2"
+                      class="form-control"
+                      [ngModel]="editText()"
+                      (ngModelChange)="editText.set($event)"
+                    ></textarea>
+                    <div class="inline-actions">
+                      <button type="button" class="btn btn-primary" (click)="saveEdit(comment.id)">
+                        Save
+                      </button>
+                      <button type="button" class="btn" (click)="editingCommentId.set(null)">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <p class="comment-body">{{ comment.content }}</p>
+                }
+
+                <div class="comment-actions">
+                  @if (auth.isAuthenticated()) {
+                    <button type="button" class="link-btn" (click)="startReply(comment.id)">
+                      Reply
+                    </button>
+                  }
+                  @if (auth.currentUser()?.id === comment.userId) {
+                    <button
+                      type="button"
+                      class="link-btn"
+                      (click)="startEdit(comment.id, comment.content)"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="link-btn danger"
+                      (click)="deleteComment(comment.id)"
+                    >
+                      Delete
+                    </button>
+                  }
+                </div>
+
+                <!-- Nested Replies -->
+                @for (reply of repliesByParent().get(comment.id) ?? []; track reply.id) {
+                  <div class="reply-box">
+                    <div class="comment-header">
+                      <div>
+                        <strong>{{ reply.userName }}</strong>
+                        <span class="badge">{{ reply.userRole }}</span>
+                      </div>
+                      <small class="muted">{{ reply.createdAt | date: 'medium' }}</small>
+                    </div>
+                    <p class="comment-body">{{ reply.content }}</p>
+                    @if (auth.currentUser()?.id === reply.userId) {
+                      <div class="comment-actions">
+                        <button
+                          type="button"
+                          class="link-btn danger"
+                          (click)="deleteComment(reply.id)"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+
+                @if (replyingToId() === comment.id) {
+                  <div class="inline-editor">
+                    <textarea
+                      rows="2"
+                      class="form-control"
+                      placeholder="Write a reply..."
+                      [ngModel]="replyText()"
+                      (ngModelChange)="replyText.set($event)"
+                    ></textarea>
+                    <div class="inline-actions">
+                      <button
+                        type="button"
+                        class="btn btn-primary"
+                        (click)="submitReply(comment.id)"
+                      >
+                        Post Reply
+                      </button>
+                      <button type="button" class="btn" (click)="replyingToId.set(null)">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="muted">No comments yet. Be the first to ask a question!</p>
+            }
+          </div>
+
+          <div class="leave-comment">
+            <label for="new-comment">Leave a Comment</label>
+            @if (auth.isAuthenticated()) {
+              <textarea
+                id="new-comment"
+                rows="4"
+                class="form-control"
+                placeholder="Ask a question or leave a comment about this property..."
+                [ngModel]="newComment()"
+                (ngModelChange)="newComment.set($event)"
+              ></textarea>
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="!newComment().trim()"
+                (click)="submitComment()"
+              >
+                Submit
+              </button>
+            } @else {
+              <p class="muted">
+                Please <a routerLink="/login">log in</a> to post comments and replies.
+              </p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar: Contact & Send Inquiry -->
+      <aside class="detail-sidebar">
+        <div class="card inquiry-card">
+          <h3>Landlord Contact</h3>
+          <p class="contact-line"><strong>{{ prop.contactName }}</strong></p>
+          <p class="contact-line">{{ prop.contactEmail }}</p>
+          <p class="contact-line">{{ prop.contactPhone }}</p>
+
+          <hr class="divider" />
+
+          <h3>Send Inquiry</h3>
+          @if (inquirySent()) {
+            <div class="alert alert-success">Your inquiry has been sent to the landlord.</div>
+          }
+
+          <form [formGroup]="inquiryForm" (ngSubmit)="sendInquiry()">
+            <div class="form-field">
+              <label for="inq-name">Name</label>
+              <input id="inq-name" type="text" class="form-control" formControlName="name" />
+              @if (inquiryForm.controls.name.touched && inquiryForm.controls.name.invalid) {
+                <span class="field-error">Name is required.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="inq-email">Email</label>
+              <input id="inq-email" type="email" class="form-control" formControlName="email" />
+              @if (inquiryForm.controls.email.touched && inquiryForm.controls.email.invalid) {
+                <span class="field-error">Valid email is required.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="inq-phone">Contact Number</label>
+              <input id="inq-phone" type="tel" class="form-control" formControlName="phone" />
+              @if (inquiryForm.controls.phone.touched && inquiryForm.controls.phone.invalid) {
+                <span class="field-error">Valid contact number is required.</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="inq-msg">Message</label>
+              <textarea
+                id="inq-msg"
+                rows="4"
+                class="form-control"
+                placeholder="I'm interested in scheduling a viewing..."
+                formControlName="message"
+              ></textarea>
+              @if (inquiryForm.controls.message.touched && inquiryForm.controls.message.invalid) {
+                <span class="field-error">Message must be at least 10 characters.</span>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary full-btn">Send Inquiry</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h2>Property Not Found</h2>
+      <p>This listing may have been removed.</p>
+      <a routerLink="/" class="btn btn-primary">Browse All Listings</a>
+    </div>
+  }
+</div>

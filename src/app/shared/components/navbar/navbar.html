@@ -1,0 +1,42 @@
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a class="brand" routerLink="/" (click)="closeMenu()">
+      <span class="brand-mark">RH</span>
+      <span>RentHub</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Toggle navigation"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      &#9776;
+    </button>
+
+    <nav class="nav-links" [class.open]="menuOpen()">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+        Home
+      </a>
+      <a routerLink="/favourites" routerLinkActive="active" (click)="closeMenu()">Favourites</a>
+
+      @if (auth.isLandlord()) {
+        <a routerLink="/create-listing" routerLinkActive="active" (click)="closeMenu()">Create Listing</a>
+        <a routerLink="/my-listings" routerLinkActive="active" (click)="closeMenu()">My Listings</a>
+        <a routerLink="/inquiries" routerLinkActive="active" (click)="closeMenu()">Inquiries</a>
+      }
+
+      @if (!auth.isAuthenticated()) {
+        <a routerLink="/login" routerLinkActive="active" (click)="closeMenu()">Login</a>
+        <a routerLink="/register" routerLinkActive="active" (click)="closeMenu()">Register</a>
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">Profile</a>
+      } @else {
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
+          Profile ({{ auth.currentUser()?.name }})
+        </a>
+        <button type="button" class="btn-link" (click)="logout()">Logout</button>
+      }
+    </nav>
+  </div>
+</header>

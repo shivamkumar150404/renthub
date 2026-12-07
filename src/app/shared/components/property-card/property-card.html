@@ -1,0 +1,27 @@
+<article class="card prop-card">
+  <div class="prop-image-wrap">
+    <app-prop-img [src]="coverImage()" [alt]="property().title" />
+    <span class="rent-pill">{{ property().expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/mo</span>
+  </div>
+
+  <div class="prop-body">
+    <h3 class="prop-title">{{ property().title }}</h3>
+    <p class="prop-meta">
+      {{ property().city }}, {{ property().state }} &bull; {{ property().bedrooms }} Bed &bull;
+      {{ property().squareFeet }} sq ft
+    </p>
+    <p class="prop-desc">{{ property().description }}</p>
+
+    <div class="prop-actions">
+      <a class="btn btn-primary" [routerLink]="['/listings', property().id]">View Details</a>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-fav-active]="isFavourite()"
+        (click)="onToggleFavourite()"
+      >
+        {{ isFavourite() ? '♥ Favourited' : '♡ Mark as Favourite' }}
+      </button>
+    </div>
+  </div>
+</article>
