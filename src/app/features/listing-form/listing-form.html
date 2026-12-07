@@ -192,18 +192,36 @@
         </div>
       </section>
 
-      <!-- F. Furnishing -->
+      <!-- F. Furnishing & Dietary Preference -->
       <section class="form-section">
-        <h2>Is the room/apartment furnished?</h2>
-        <div class="radio-stack">
-          <label class="radio-item">
-            <input type="radio" formControlName="furnished" [value]="true" />
-            <span>Yes</span>
-          </label>
-          <label class="radio-item">
-            <input type="radio" formControlName="furnished" [value]="false" />
-            <span>No</span>
-          </label>
+        <div class="two-col">
+          <div>
+            <h2>Is the room/apartment furnished?</h2>
+            <div class="radio-stack">
+              <label class="radio-item">
+                <input type="radio" formControlName="furnished" [value]="true" />
+                <span>Yes</span>
+              </label>
+              <label class="radio-item">
+                <input type="radio" formControlName="furnished" [value]="false" />
+                <span>No</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <h2>Vegetarian Preference</h2>
+            <div class="radio-stack">
+              <label class="radio-item">
+                <input type="radio" formControlName="vegetarianPreference" value="Any" />
+                <span>Any (No preference)</span>
+              </label>
+              <label class="radio-item">
+                <input type="radio" formControlName="vegetarianPreference" value="Vegetarian Only" />
+                <span>Vegetarian Only</span>
+              </label>
+            </div>
+          </div>
         </div>
       </section>
 
