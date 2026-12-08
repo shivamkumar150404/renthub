@@ -9,7 +9,7 @@ RentHub is a frontend-only apartment rental marketplace built with **Angular 22*
 ## Links
 
 - **GitHub Repository:** https://github.com/shivamkumar150404/renthub
-- **Deployed Application URL:** _Pending manual Vercel deployment (connect repo on Vercel to deploy)_
+- **Deployed Application URL:** https://renthub-sable.vercel.app/listings/prop-1
 
 ---
 
